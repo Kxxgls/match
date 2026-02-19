@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>جدول الترتيب - نجوم حاسي بحبح</title>
+    <!-- استيراد خط عربي حديث من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;500;700;900&display=swap" rel="stylesheet">
+    <!-- مكتبة أيقونات بسيطة -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* المتغيرات اللونية */
+        :root {
+            --primary-bg: #0b1026;
+            --secondary-bg: #1c2541;
+            --accent-cyan: #00fff2;
+            --text-white: #ffffff;
+            --text-gray: #a0a0a0;
+            --card-glass: rgba(255, 255, 255, 0.05);
+            --border-glass: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent; /* إزالة لون النقر على الموبايل */
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-white);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* خلفية النجوم */
+        .stars-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 50px 160px, #ddd, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 40px, #fff, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            animation: moveStars 10s linear infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes moveStars {
+            from {transform: translateY(0);}
+            to {transform: translateY(-200px);}
+        }
+
+        /* الهيدر */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 5%;
+            background: rgba(11, 16, 38, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-glass);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .logo span {
+            color: var(--accent-cyan);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 15px;
+        }
+
+        nav a {
+            color: var(--text-white);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--accent-cyan);
+        }
+
+        /* القسم الرئيسي */
+        .hero-section {
+            text-align: center;
+            padding: 40px 15px 30px 15px;
+        }
+
+        .hero-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            margin-bottom: 5px;
+            background: linear-gradient(to right, #fff, #a0a0a0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .hero-subtitle {
+            color: var(--accent-cyan);
+            font-size: 1rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+            display: inline-block;
+            border-bottom: 2px solid var(--accent-cyan);
+            padding-bottom: 5px;
+        }
+
+        /* حاوية الجدول */
+        .standings-container {
+            width: 95%;
+            max-width: 1000px;
+            margin: 0 auto 30px auto;
+            background: var(--card-glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border-glass);
+            border-radius: 15px;
+            padding: 15px; /* تقليل الحشوة */
+            box-shadow: 0 0 30px rgba(0, 255, 242, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .standings-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 255, 242, 0.05) 0%, transparent 70%);
+            z-index: -1;
+            animation: rotateGlow 15s linear infinite;
+        }
+
+        @keyframes rotateGlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* تنسيق السحب للجدول */
+        .table-responsive {
+            overflow-x: auto;
+            width: 100%;
+            /* إخفاء شريط التمرير لجمالية أكثر (Safari/Chrome) */
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent-cyan) var(--secondary-bg);
+        }
+        
+        /* تخصيص شريط التمرير للويب كيت */
+        .table-responsive::-webkit-scrollbar {
+            height: 4px;
+        }
+        .table-responsive::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .table-responsive::-webkit-scrollbar-thumb {
+            background-color: var(--accent-cyan);
+            border-radius: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px; /* الحد الأدنى للعرض قبل ظهور السحب */
+        }
+
+        th {
+            text-align: right;
+            padding: 10px 8px;
+            color: var(--text-gray);
+            font-size: 0.8rem;
+            border-bottom: 1px solid var(--border-glass);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-weight: 600;
+            vertical-align: middle;
+            font-size: 0.9rem;
+            white-space: nowrap; /* منع التفاف النص للحفاظ على ترتيب الأعمدة */
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* تنسيق الأعمدة */
+        .col-pos {
+            width: 40px;
+            color: var(--accent-cyan);
+            font-size: 1rem;
+            font-weight: 900;
+            padding-left: 15px;
+        }
+
+        .col-team {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 150px; /* ضمان عرض كافي لاسم الفريق */
+        }
+
+        .team-logo {
+            width: 32px;
+            height: 32px;
+            background: #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: #fff;
+            flex-shrink: 0; /* منع تصغير الشعار */
+            background-size: cover;
+        }
+
+        .col-stats {
+            text-align: center;
+            letter-spacing: 1px;
+            padding: 0 5px;
+        }
+
+        .col-pts {
+            text-align: center;
+            color: var(--accent-cyan);
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding-left: 10px;
+        }
+
+        /* شارات المركز */
+        .rank-1 { color: #ffd700; }
+        .rank-2 { color: #c0c0c0; }
+        .rank-3 { color: #cd7f32; }
+
+        /* البطاقات السفلية */
+        .cards-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); /* تصغر البطاقات */
+            gap: 15px;
+            width: 95%;
+            max-width: 1200px;
+            margin: 0 auto 40px auto;
+        }
+
+        .stat-card {
+            background: rgba(28, 37, 65, 0.6);
+            border: 1px solid var(--border-glass);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:active {
+            transform: scale(0.98);
+        }
+
+        .stat-card h3 {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            margin-bottom: 5px;
+        }
+
+        .stat-card .value {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--text-white);
+            word-wrap: break-word;
+        }
+
+        .stat-card i {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--accent-cyan);
+        }
+
+        footer {
+            padding: 20px;
+            min-height: 50px;
+        }
+
+        /* ================= الوسائط للشاشات الصغيرة (أقل من 480 بكسل) ================= */
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 1.8rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 0.9rem;
+                letter-spacing: 2px;
+            }
+
+            .logo {
+                font-size: 1.1rem;
+            }
+
+            nav a {
+                font-size: 0.75rem;
+            }
+
+            .standings-container {
+                padding: 10px;
+                width: 98%; /* استغلال كامل العرض */
+                margin: 0 auto 20px auto;
+                border-radius: 10px;
+            }
+
+            th {
+                font-size: 0.7rem;
+                padding: 8px 5px;
+            }
+
+            td {
+                font-size: 0.8rem;
+                padding: 10px 5px;
+            }
+            
+            .team-logo {
+                width: 28px;
+                height: 28px;
+            }
+
+            .cards-section {
+                grid-template-columns: 1fr; /* عمود واحد فقط جداً صغير */
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- خلفية النجوم -->
+    <div class="stars-bg"></div>
+
+    <!-- القائمة العلوية -->
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-star fa-spin-pulse" style="--fa-animation-duration: 3s;"></i>
+            نجوم <span>حاسي بحبح</span>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#">الرئيسية</a></li>
+                <li><a href="#">الترتيب</a></li>
+                <li><a href="#">المباريات</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- قسم العنوان الرئيسي -->
+    <section class="hero-section">
+        <div class="hero-title">جدول الترتيب</div>
+        <div class="hero-subtitle">المجموعة الأولى</div>
+    </section>
+
+    <!-- قسم الجدول الرئيسي -->
+    <main class="standings-container">
+        <!-- ملاحظة: يمكنك سحب الجدول يميناً ويساراً على الموبايل -->
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="col-pos">#</th>
+                        <th>الفريق</th>
+                        <th class="col-stats">لعب</th>
+                        <th class="col-stats">له</th>
+                        <th class="col-stats">عليه</th>
+                        <th class="col-stats">فارق</th>
+                        <th class="col-pts">نقاط</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- الفريق الأول -->
+                    <tr>
+                        <td class="col-pos rank-1">1</td>
+                        <td class="col-team">
+                            <div class="team-logo" style="background: linear-gradient(135deg, #1e5799 0%,#2989d8 100%);">DJ</div>
+                            اتحاد الجلفة
+                        </td>
+                        <td class="col-stats">1</td>
+                        <td class="col-stats">4</td>
+                        <td class="col-stats">3</td>
+                        <td class="col-stats" style="color: #00ff00;">+1</td>
+                        <td class="col-pts">3</td>
+                    </tr>
+
+                    <!-- الفريق الثاني -->
+                    <tr>
+                        <td class="col-pos rank-2">2</td>
+                        <td class="col-team">
+                            <div class="team-logo" style="background: linear-gradient(135deg, #8e44ad 0%,#c0392b 100%);">CH</div>
+                            أكابر شونان
+                        </td>
+                        <td class="col-stats">1</td>
+                        <td class="col-stats">2</td>
+                        <td class="col-stats">1</td>
+                        <td class="col-stats" style="color: #00ff00;">+1</td>
+                        <td class="col-pts">3</td>
+                    </tr>
+
+                    <!-- الفريق الثالث -->
+                    <tr>
+                        <td class="col-pos">3</td>
+                        <td class="col-team">
+                            <div class="team-logo" style="background: linear-gradient(135deg, #f1c40f 0%,#e67e22 100%);">TJ</div>
+                            ترجي جواف ليس
+                        </td>
+                        <td class="col-stats">1</td>
+                        <td class="col-stats">3</td>
+                        <td class="col-stats">4</td>
+                        <td class="col-stats" style="color: #ff4d4d;">-1</td>
+                        <td class="col-pts">0</td>
+                    </tr>
+
+                    <!-- الفريق الرابع -->
+                    <tr>
+                        <td class="col-pos">4</td>
+                        <td class="col-team">
+                            <div class="team-logo" style="background: linear-gradient(135deg, #2c3e50 0%,#000000 100%);">AE</div>
+                            أكادمية العش
+                        </td>
+                        <td class="col-stats">1</td>
+                        <td class="col-stats">1</td>
+                        <td class="col-stats">2</td>
+                        <td class="col-stats" style="color: #ff4d4d;">-1</td>
+                        <td class="col-pts">0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- قسم الإحصائيات -->
+    <section class="cards-section">
+        <div class="stat-card">
+            <i class="fa-solid fa-trophy"></i>
+            <h3>المتصدر</h3>
+            <div class="value">اتحاد الجلفة</div>
+        </div>
+        <div class="stat-card">
+            <i class="fa-solid fa-bullseye"></i>
+            <h3>أقوى هجوم</h3>
+            <div class="value">4 أهداف</div>
+        </div>
+        <div class="stat-card">
+            <i class="fa-solid fa-shield-halved"></i>
+            <h3>أقوى دفاع</h3>
+            <div class="value">أكابر شونان</div>
+        </div>
+    </section>
+
+    <footer>
+    </footer>
+
+</body>
+</html>
